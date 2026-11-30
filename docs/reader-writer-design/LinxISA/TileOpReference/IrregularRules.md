@@ -67,6 +67,6 @@ void reorder(Data &gathered, Data &scattered, Data &x, Index &rows) {
 
 ## Reader/Writer
 
-TCI/TTRI 只有 Writable 输出角色。TGATHER/TSCATTER 的输入为 Readable、目标为 Writable；坐标、初始化及索引边界见 [分片几何](FragmentGeometry.md#序列三角形和-local-索引)。
+TCI/TTRI 只有 Writable 输出角色。TGATHER/TSCATTER 的输入为 Readable、目标为 Writable；坐标、初始化及索引边界见 [Reader/Writer 的片段位置与范围](FragmentGeometry.md#序列三角形和-local-索引)。
 
 b64 CUBE 序列使用 M32 的双 CELL 映射；M16 支持 16/32 位序列。

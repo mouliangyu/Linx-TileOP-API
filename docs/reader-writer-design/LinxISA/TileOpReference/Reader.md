@@ -54,7 +54,7 @@ src 已定义，dst 为独立输出。两次读取同一个起始片段合法；
 
 ## 单片容量
 
-Part 的容量编码、范围和 Parent 边界统一见 [分片几何：单片容量](FragmentGeometry.md#单片容量)。
+偏移、Part 容量和有效行列的对应关系见[片段调用示例](FragmentGeometry.md#读取一个片段)。
 
 ## 输入类型解释
 

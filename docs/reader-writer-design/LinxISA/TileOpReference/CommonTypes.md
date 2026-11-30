@@ -25,7 +25,64 @@ struct Tile;
 | SubLayout/FractalSize | boxed 存储配置；不能凭默认 Tile 能构造就推定算子支持 boxed |
 | Pad/Compact/ElementProfile | 存储 profile 参数，由类型定义固定 |
 
+## 形状与容量
+
+| 量 | 来源 | 用途 |
+| --- | --- | --- |
+| 物理形状 | Rows、Cols 和布局。CUBE 的物理映射按 CELL 和布局推导 | 确定元素位置和所需存储 |
+| 有效形状 | 静态有效维，或动态轴在对象中保存的值 | 描述有效矩形。操作页规定本次计算取哪个操作数的维度 |
+| 分配容量 | 根据元素类型、布局及物理形状选择可编码的容量 | 确定 Tile 占用的存储字节数 |
+
+例如，以下 RowMajor FP32 类型采用允许非二次幂物理列数的形状规则。
+
+```cpp
+using V = pto::Tile<pto::Location::Vec, float, 85, 12,
+                    pto::BLayout::RowMajor, 80, 10>;
+```
+
+每行存储 12 个 FP32，占 48 B。85 行共需 4080 B，分配容量为 4096 B，容量尾部剩余 16 B。有效区有 80 行，每行 10 个元素，相邻两行的起点仍相距 48 B。
+
+### 按布局查约束
+
+RowMajor 物理形状按以下规则匹配容量：
+
+- 二次幂物理列数按容量和 dtype 推导完整物理行数，描述符的物理行数须与推导结果相符。
+- FP32、FP16、BF16 及架构允许按行成对存储的 packed 类型具有非二次幂物理列数路径，完整行存储须装入容量。各操作页进一步规定可用的类型配对。
+- packed 类型按各行的存储单元分别取整。例如 17 个四位元素的一行占 9 B；32 行占 288 B，选择 512 B 容量。
+
+CUBE 的物理几何按布局独立推导。M16/M32 使用其 CELL 映射和容量确定物理行列；N8 使用对应矩阵角色的几何规则。参见 [布局规则](LayoutRules.md) 与 [矩阵规则](MatrixRules.md)。有效形状改变时，既有分配容量和物理映射保持不变。
+
+### Local 与 Shared 分配容量
+
+| 存储 | 单对象分配容量 | 编码 |
+| --- | --- | --- |
+| Local | 128 B～64 KiB | B.IOT SizeCode 1..10 |
+| Shared | 128 B～256 KiB | B.IOS SizeCode 1..12 |
+
+容量按二次幂选择。库根据 dtype、布局和物理形状计算所需存储，向上选择至少 128 B 的最小可用容量。例如需要 384 B 存储时选择 512 B。单对象容量与同时存活对象占用的存储池总量分别受架构限制；运行时分配还须有足够资源。
+
+### 有效维度查询
+
 静态 Tile 默认构造只建立载体，不能视为已初始化。动态形状构造的 `(valid_rows, valid_cols)` 按行、列顺序；许多算子的维度实参反而是列、行，必须按声明使用。`GetValidRow()` / `GetValidCol()` 查询库侧保存的有效维度：普通静态 Tile 取模板值，动态轴取对象中保存的运行时值。getter 不读取硬件 Tile 描述符，也不因硬件产生尾片而自动改变返回值；操作若更新库侧元数据，须在该操作页明确规定。payload 的已定义范围由 producer 的执行合同确定。修改有效区不改变物理布局或容量。
+
+## 类型与调用检查
+
+| 检查对象 | 应满足的条件 | 查询位置 |
+| --- | --- | --- |
+| Tile 类型 | 物理维度为正；静态有效维在物理范围内；dtype 与存储配置匹配；容量可编码 | 本页及布局规则 |
+| 操作数角色 | Local、Shared、Predicate、矩阵输入和累加器采用该参数接受的类型 | 操作页的参数角色表 |
+| 操作组合 | dtype 配对、布局组合、源目标几何关系符合操作定义 | 操作页“约束与默认值” |
+| 调用维度 | 按操作选取默认来源；显式值满足计算区域及编码范围 | 本页“有效维度与输出元数据”及操作页 |
+| 输入内容 | 本次读取的元素已由 producer 定义，借用对象保持有效 | [Reader](Reader.md)、[操作数角色](OperandRoles.md)及操作页 |
+| 分片范围 | CELL 偏移、Part 容量、布局边界及 Parent 覆盖符合要求 | [Reader/Writer 的片段位置与范围](FragmentGeometry.md#偏移范围与布局边界)、[Writer](Writer.md) |
+| GM 访问 | 地址、跨度、步长、对齐和权限满足具体访问形式 | [索引访存](IndexedMemoryRules.md)、[原子操作](AtomicsRules.md) |
+| Shared 使用 | 参与 PE、generation 发布、就绪及同步条件成立 | [Shared 存储合同](StorageBoundaries.md)及操作页 |
+
+编译期已知的类型与常量条件可在实例化时检查；运行时维度、偏移、地址及资源状态由调用者满足相应调用合同。具体操作的异常条件见相应操作页。
+
+Layout 与 SubLayout 共同描述存储。外层 ColMajor 与内层 RowMajor 可组合为 boxed 矩阵布局。查询操作支持情况时使用完整布局组合与操作数角色。行归约的普通 RowMajor 结果使用物理单列；M16/M32 的结果按对应 CUBE 规则存储，见 [归约规则](ReductionRules.md)。
+
+容量和 RowMajor 形状依据：[B.IOT](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/operands/B.IOT.md)、[B.IOS](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/docs/block/operands/B.IOS.md)、[物理行列规则](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/shape/rows-columns.asl)。
 
 ## reinterpret_tile
 
@@ -155,9 +212,7 @@ A物理1024B、有效20×16，B物理256B、有效8×16；发布后参与groupM=
 | MGATHER_MASK 的 mask | Numeric U8 或 CUBE PredicateCell 的逐元素 0/1 |
 | TCMP/TCMPS Tile 结果 | RowMajor：packed predicate；CUBE：PredicateCell。表示与分片见 [Predicate](Predicate.md) |
 
-Local单PE完整Tile、Reader/Writer的Part及Local Writer parent容量均为128 B..64 KiB（SizeCode 1..10）。Shared完整对象及Part为128 B..256 KiB（SizeCode 1..12）；均按二次幂编码，详见 [分片几何](FragmentGeometry.md#单片容量)。有效形状不决定分配容量；CUBE 的物理映射可能使容量大于有效元素字节数。
-
-对于[TCVT允许的RowMajor非二次幂列数](TCVT.md#合法组合与限制)，完整Tile的库容量选择为：每行按 `ceil(Cols × 元素位宽 / 8)` 字节存储，乘以Rows后向上取到至少128B的最小合法二次幂容量。Rows/Cols保留模板物理形状，容量空余字节不增加物理行数。这是库的容量选择规则，依据为该ISA profile允许存储量小于TSize；其他操作及Reader/Writer仍按各自合同检查。
+容量选择见[形状与容量](#形状与容量)，源和目标的转换约束见 [TCVT](TCVT.md#合法组合与限制)。
 
 TmaPadValue 的枚举为 Zero=0、Max=1、Min=2、Null=3。具体操作对 Null 和非有效区的 definedness 可以不同；索引 gather 及原子输出的 Null 写已定义零位模式，不应推广到所有普通 load。输入 padding 除非该操作明确允许，否则不可消费。
 

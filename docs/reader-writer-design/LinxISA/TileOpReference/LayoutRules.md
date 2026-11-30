@@ -50,4 +50,4 @@ a word=0x44332211、b word=0x88776655 时 packed=0x66552211，field=0x3322。swa
 
 ## 分片与限制
 
-TPACK 的 source Part 必须保留 raw-word/CELL 对应关系，输出 Part 的 dtype 不决定字段宽度。TPERMUTE/TSHUF 的局部表和行 segment 不因 Reader offset 自动变成全 parent 坐标。TGPR2T 的固定输出几何也不能任意裁片。Local 输入和输出支持 Reader/Writer；上述 shape/control 条件在各自 Part 上检查，详见 [分片几何](FragmentGeometry.md)。
+TPACK 的 source Part 必须保留 raw-word/CELL 对应关系，输出 Part 的 dtype 不决定字段宽度。TPERMUTE/TSHUF 的局部表和行 segment 不因 Reader offset 自动变成全 parent 坐标。TGPR2T 的固定输出几何也不能任意裁片。Local 输入和输出支持 Reader/Writer；上述 shape/control 条件在各自 Part 上检查，详见 [Reader/Writer 的片段位置与范围](FragmentGeometry.md)。

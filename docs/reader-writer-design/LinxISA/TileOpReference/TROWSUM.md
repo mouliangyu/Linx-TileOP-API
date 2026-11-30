@@ -94,7 +94,7 @@ void row_sum(float *out, const float *in) {
 
 **相关：** [TADD](TADD.md)、[TLOAD](TLOAD.md)、[Reader/Writer](../TileReaderWriterDesign.md)。
 
-**分片坐标与形状：** [分片几何合同](FragmentGeometry.md)。
+**分片坐标与形状：** [Reader/Writer 的片段位置与范围](FragmentGeometry.md)。
 
 
 依据：[TROWSUM 指令合同](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/reduce-and-expand/row-reduction/TROWSUM.asl)（类型、形状、顺序、异常及数值状态）；C++ 角色和分片绑定遵守本库公共协议。

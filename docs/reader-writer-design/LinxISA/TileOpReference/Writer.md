@@ -112,4 +112,4 @@ TADD 等按输入选择计算维度的操作使用输入视图及 UserValidCol/R
 
 ## 单片容量
 
-Part 的容量编码、范围和 Parent 边界统一见 [分片几何：单片容量](FragmentGeometry.md#单片容量)。
+偏移、Part 容量和有效行列的对应关系见[片段调用示例](FragmentGeometry.md#读取一个片段)。

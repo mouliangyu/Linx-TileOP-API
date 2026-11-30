@@ -30,7 +30,7 @@
 
 - [公共类型与单位](CommonTypes.md)、[reinterpret_tile 输入视图](CommonTypes.md#reinterpret_tile)、[矩阵 Options](Options.md)、[数值编码](Numerics.md)。
 - [Reader](Reader.md)、[Writer](Writer.md)：定义分片及迭代器合同。
-- [分片几何](FragmentGeometry.md)、[Predicate](Predicate.md)、[矩阵与 Shared 边界](StorageBoundaries.md)：逐类形状、谓词和发布合同。
+- [Reader/Writer 的片段位置与范围](FragmentGeometry.md)、[Predicate](Predicate.md)、[矩阵与 Shared 边界](StorageBoundaries.md)：逐类形状、谓词和发布合同。
 - `*Rules.md` 保存各族共享参数、形状、类型、别名规则和示例；从算子页进入即可。
 - [覆盖记录](../TileOpManualCoverage.md)、[讨论与编写原则](../TileOpManualEditorialPlan.md) 位于手册目录外。
 

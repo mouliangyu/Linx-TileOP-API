@@ -228,7 +228,7 @@ S4/S8的容量分别为128B/256B。`widen` 输入4位编码 `0xf` 时，按有�
 
 本接口同时遵守 [CompareConvert 公共参数、类型、形状、别名及示例](CompareConvertRules.md)。该页中的规则与本页声明共同构成调用合同。
 
-**分片坐标与形状：** [分片几何合同](FragmentGeometry.md)。
+**分片坐标与形状：** [Reader/Writer 的片段位置与范围](FragmentGeometry.md)。
 
 [返回算子索引](README.md)
 

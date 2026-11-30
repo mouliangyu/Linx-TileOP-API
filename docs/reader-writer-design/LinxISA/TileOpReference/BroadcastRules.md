@@ -61,7 +61,7 @@ void broadcast(Matrix &scaled, Matrix &biased, Matrix &x,
 
 ## Reader/Writer
 
-dst 为 Writable，所有源为 Readable，但广播源必须保留其行/列语义。沿行切分 ROW 操作时必须选取对应行的广播值；沿列切分时仍需要相同的每行值。COL 操作相反。不能给所有参数同一个 CELL offset 就假定选中了对应逻辑区域。分片各轴及坐标合同见 [分片几何](FragmentGeometry.md)。
+dst 为 Writable，所有源为 Readable，但广播源必须保留其行/列语义。沿行切分 ROW 操作时必须选取对应行的广播值；沿列切分时仍需要相同的每行值。COL 操作相反。不能给所有参数同一个 CELL offset 就假定选中了对应逻辑区域。分片各轴及坐标合同见 [Reader/Writer 的片段位置与范围](FragmentGeometry.md)。
 
 ## 广播偏移
 

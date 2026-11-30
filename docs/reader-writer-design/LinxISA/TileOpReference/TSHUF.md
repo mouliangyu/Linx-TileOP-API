@@ -82,7 +82,7 @@ control0x0302为M16宽16 BFLY SELF，b=1交换相邻行；UP在lane0、b1、ZERO
 
 本接口同时遵守 [Layout 公共参数、类型、形状、别名及示例](LayoutRules.md)。该页中的规则与本页声明共同构成调用合同。
 
-**分片坐标与形状：** [分片几何合同](FragmentGeometry.md)。
+**分片坐标与形状：** [Reader/Writer 的片段位置与范围](FragmentGeometry.md)。
 
 固定依据：[TSHUF 指令合同](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/layout-and-rearrangement/layout/TSHUF.asl)；公共证据见 [Local 工具操作](../TileOpContractEvidence.md#local-工具操作)。
 

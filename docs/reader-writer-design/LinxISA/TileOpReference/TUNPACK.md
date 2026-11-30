@@ -62,7 +62,7 @@ void example(V &dst, V &src) {
 
 本接口同时遵守 [Layout 公共参数、类型、形状、别名及示例](LayoutRules.md)。该页中的规则与本页声明共同构成调用合同。
 
-**分片坐标与形状：** [分片几何合同](FragmentGeometry.md)。
+**分片坐标与形状：** [Reader/Writer 的片段位置与范围](FragmentGeometry.md)。
 
 依据：[TileOperandsLegal_TUNPACK](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/layout-rearrangement.asl)。
 
