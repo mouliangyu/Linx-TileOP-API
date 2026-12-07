@@ -2,11 +2,13 @@
 
 ## 逐重载核对入口
 
-当前语义核对状态由 [逐重载台账](TileOpContractLedger.md) 维护，共登记 135 个操作的 256 条声明。状态与闭合要求见 [核对流程](TileOpContractReview.md)。下文的旧版数量与来源对照保留为历史记录；当前页面集合以台账及其文档指纹为准。
+当前语义核对状态由 [逐重载台账](TileOpContractLedger.md) 维护，共登记 131 个操作的 271 条声明。状态与闭合要求见 [核对流程](TileOpContractReview.md)。下文的旧版数量与来源对照保留为历史记录；当前页面集合以台账及其文档指纹为准。
+
+本轮入口合并及自检见 [传输入口整理](TileOpInterfaceConsolidation.md)。
 
 ## 目录组织
 
-手册目录打平：119 个活动操作及 15 个额外入口分别使用同名文件。公共参考和 `*Rules.md` 也在同一层；分类仅用于 README 导航。Reader/Writer 分为 Reader.md 与 Writer.md。下面的族统计记录操作归属，不代表仍用族页面集中存放声明。
+手册目录打平：119 个活动操作及 12 个额外入口分别使用同名文件。公共参考和 `*Rules.md` 也在同一层；分类仅用于 README 导航。Reader/Writer 分为 Reader.md 与 Writer.md。下面的族统计记录操作归属，不代表仍用族页面集中存放声明。
 
 ## 活动 TileOP
 
@@ -35,13 +37,13 @@
 
 ## 非 catalog 单名对应的公开入口
 
-另新增八种 TSTORE_ATOMIC_* 同名页面及 TIMG2COL 页面；TLOAD_CUBE 的 padding 重载集中在 TLOAD 页。加上原有六个额外入口，共 134 个算子页面。IndexedByteRange 在旧 PTO-C 0.59 文档中列为独立扩展；LinxISA 0.59.1 固定规范已纳入对应 indexed TLSU 范围操作数。本设计保留有范围和无范围两类重载，不要求每个调用都传范围。
+手册包含119个 Tile catalog 操作、8个规则地址原子写回入口、TIMG2COL，以及3个TCI便利入口，共131个操作页面。TLOAD 的 CUBE 重载提供显式 Pad；TMOV 按源目标布局选择 Local/Shared 转换；TSTORE 的 Shared 重载提供 PEMask 和 Reader 输入。
 
 | 接口 | 手册位置 | 收录依据 |
 | --- | --- | --- |
-| TCI_2D、TCI_ROW、TCI_COL | [序列](TileOpReference/IrregularRules.md) | TCI 公开扩展 |
-| TSTORE_PART | [传输](TileOpReference/TransportRules.md) | TSTORE Shared 公开重载 |
-| TMOV_CUBE_TO_SHARED_ND、TMOV_SHARED_ND_TO_CUBE | [传输](TileOpReference/TransportRules.md) | TMOV 公开布局转换 |
+| TCI_2D、TCI_ROW、TCI_COL | [序列](TileOpReference/IrregularRules.md) | TCI 的二维步长及行列便利入口 |
+| TSTORE_ATOMIC_* | [原子写回](TileOpReference/TSTORE_ATOMIC_ADD.md) | BSTART.TSTORE 原子读改写模式 |
+| TIMG2COL | [TIMG2COL](TileOpReference/TIMG2COL.md) | 独立 BSTART.TIMG2COL 块指令 |
 | IndexedByteRange 重载 | [索引](TileOpReference/IndexedMemoryRules.md)、[原子](TileOpReference/AtomicsRules.md)、[CAS](TileOpReference/MGATHER_CAS.md) | LinxISA 0.59.1 indexed TLSU 范围合同 |
 | TCMPS GPR 结果 | [比较](TileOpReference/CompareConvertRules.md) | 公开 overload，High 参数单独说明 |
 | Matrix 的局部 scale 和 options/groupM 组合 | [矩阵](TileOpReference/MatrixRules.md) | 各 Matrix/GEMV 公开重载 |

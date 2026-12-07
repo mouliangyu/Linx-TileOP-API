@@ -61,6 +61,8 @@ U32起点UINT32_MAX时前两项为UINT32_MAX、0。 此为固定规范推导；�
 
 ## 公共规则与相关接口
 
+二维序列见 [TCI_2D](TCI_2D.md)；行列便利入口 [TCI_ROW](TCI_ROW.md)、[TCI_COL](TCI_COL.md) 分别选择步长 (1,0)、(0,1)。这些入口的 CUBE 目标类型和几何见各页及序列公共规则。
+
 [Irregular 公共规则](IrregularRules.md) · [操作数协议](OperandRoles.md)。
 
 固定依据：[TCI 指令合同](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/irregular-and-complex/initialization/TCI.asl)；公共证据见 [Local 工具操作](../TileOpContractEvidence.md#local-工具操作)。

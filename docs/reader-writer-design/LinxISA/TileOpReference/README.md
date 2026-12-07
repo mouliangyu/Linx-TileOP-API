@@ -2,7 +2,7 @@
 
 本目录打平组织：**按算子名直接打开同名文件**。每个文件集中列出该算子的全部重载和专用合同；公共规则通过链接引用。分类只用于本页导航，不增加子目录。
 
-初次编写 kernel 可从[编程模型](ProgrammingModel.md)开始，了解 PE 如何读写 GM、发布 Shared 结果，以及 CUBE 如何分块计算矩阵乘。
+接口合并关系、catalog 之外入口的分类及本轮自检见 [传输入口整理记录](../TileOpInterfaceConsolidation.md)。
 
 ## 分类导航
 
@@ -15,7 +15,7 @@
 | 比较与转换 | [TCMP](TCMP.md)、[TCMPS](TCMPS.md)、[TCVT](TCVT.md) |
 | 序列与 Local 索引 | [TCI](TCI.md)、[TCI_2D](TCI_2D.md)、[TCI_COL](TCI_COL.md)、[TCI_ROW](TCI_ROW.md)、[TGATHER](TGATHER.md)、[TSCATTER](TSCATTER.md)、[TTRI](TTRI.md) |
 | 重排 | [TGPR2T](TGPR2T.md)、[TPACK](TPACK.md)、[TPERMUTE](TPERMUTE.md)、[TSHUF](TSHUF.md)、[TUNPACK](TUNPACK.md) |
-| 传输 | [GMOV](GMOV.md)、[TLOAD](TLOAD.md)、[TLOAD_CUBE](TLOAD_CUBE.md)、[TMOV](TMOV.md)、[TMOV_CUBE_TO_SHARED_ND](TMOV_CUBE_TO_SHARED_ND.md)、[TMOV_SHARED_ND_TO_CUBE](TMOV_SHARED_ND_TO_CUBE.md)、[TPREFETCH](TPREFETCH.md)、[TSTORE](TSTORE.md)、[TSTORE_PART](TSTORE_PART.md) |
+| 传输 | [GMOV](GMOV.md)、[TLOAD](TLOAD.md)、[TMOV](TMOV.md)、[TPREFETCH](TPREFETCH.md)、[TSTORE](TSTORE.md) |
 | 索引 GM | [MGATHER](MGATHER.md)、[MGATHER_MASK](MGATHER_MASK.md)、[MSCATTER](MSCATTER.md)、[MSCATTER_MASK](MSCATTER_MASK.md) |
 | 原子 | [MGATHER_ADD](MGATHER_ADD.md)、[MGATHER_AND](MGATHER_AND.md)、[MGATHER_CAS](MGATHER_CAS.md)、[MGATHER_DEC](MGATHER_DEC.md)、[MGATHER_EXCH](MGATHER_EXCH.md)、[MGATHER_INC](MGATHER_INC.md)、[MGATHER_MAX](MGATHER_MAX.md)、[MGATHER_MIN](MGATHER_MIN.md)、[MGATHER_OR](MGATHER_OR.md)、[MGATHER_XOR](MGATHER_XOR.md)、[MSCATTER_ADD](MSCATTER_ADD.md)、[MSCATTER_AND](MSCATTER_AND.md)、[MSCATTER_DEC](MSCATTER_DEC.md)、[MSCATTER_INC](MSCATTER_INC.md)、[MSCATTER_MAX](MSCATTER_MAX.md)、[MSCATTER_MIN](MSCATTER_MIN.md)、[MSCATTER_OR](MSCATTER_OR.md)、[MSCATTER_POPC](MSCATTER_POPC.md)、[MSCATTER_XOR](MSCATTER_XOR.md) |
 | 矩阵 | [TGEMV](TGEMV.md)、[TGEMV_ACC](TGEMV_ACC.md)、[TGEMV_BIAS](TGEMV_BIAS.md)、[TGEMV_MX](TGEMV_MX.md)、[TGEMV_MX_ACC](TGEMV_MX_ACC.md)、[TGEMV_MX_BIAS](TGEMV_MX_BIAS.md)、[TMATMUL](TMATMUL.md)、[TMATMUL_ACC](TMATMUL_ACC.md)、[TMATMUL_BIAS](TMATMUL_BIAS.md)、[TMATMUL_MX](TMATMUL_MX.md)、[TMATMUL_MX_ACC](TMATMUL_MX_ACC.md)、[TMATMUL_MX_BIAS](TMATMUL_MX_BIAS.md) |
@@ -32,7 +32,7 @@
 
 - [公共类型与单位](CommonTypes.md)、[reinterpret_tile 输入视图](CommonTypes.md#reinterpret_tile)、[矩阵 Options](Options.md)、[数值编码](Numerics.md)。
 - [Reader](Reader.md)、[Writer](Writer.md)：定义分片及迭代器合同。
-- [Reader/Writer 的片段位置与范围](FragmentGeometry.md)、[Predicate](Predicate.md)、[矩阵与 Shared 边界](StorageBoundaries.md)：逐类形状、谓词和发布合同。
+- [分片几何](FragmentGeometry.md)、[Predicate](Predicate.md)、[矩阵与 Shared 边界](StorageBoundaries.md)：逐类形状、谓词和发布合同。
 - `*Rules.md` 保存各族共享参数、形状、类型、别名规则和示例；从算子页进入即可。
 - [覆盖记录](../TileOpManualCoverage.md)、[讨论与编写原则](../TileOpManualEditorialPlan.md) 位于手册目录外。
 
@@ -123,7 +123,6 @@
 | TIMG2COL | [TIMG2COL](TIMG2COL.md) |
 | TLEA | [TLEA](TLEA.md) |
 | TLOAD | [TLOAD](TLOAD.md) |
-| TLOAD_CUBE | [TLOAD_CUBE](TLOAD_CUBE.md) |
 | TLOG | [TLOG](TLOG.md) |
 | TMATMUL | [TMATMUL](TMATMUL.md) |
 | TMATMUL_ACC | [TMATMUL_ACC](TMATMUL_ACC.md) |
@@ -136,8 +135,6 @@
 | TMIN | [TMIN](TMIN.md) |
 | TMINS | [TMINS](TMINS.md) |
 | TMOV | [TMOV](TMOV.md) |
-| TMOV_CUBE_TO_SHARED_ND | [TMOV_CUBE_TO_SHARED_ND](TMOV_CUBE_TO_SHARED_ND.md) |
-| TMOV_SHARED_ND_TO_CUBE | [TMOV_SHARED_ND_TO_CUBE](TMOV_SHARED_ND_TO_CUBE.md) |
 | TMUL | [TMUL](TMUL.md) |
 | TMULS | [TMULS](TMULS.md) |
 | TNEG | [TNEG](TNEG.md) |
@@ -184,7 +181,6 @@
 | TSTORE_ATOMIC_MIN | [TSTORE_ATOMIC_MIN](TSTORE_ATOMIC_MIN.md) |
 | TSTORE_ATOMIC_OR | [TSTORE_ATOMIC_OR](TSTORE_ATOMIC_OR.md) |
 | TSTORE_ATOMIC_XOR | [TSTORE_ATOMIC_XOR](TSTORE_ATOMIC_XOR.md) |
-| TSTORE_PART | [TSTORE_PART](TSTORE_PART.md) |
 | TSUB | [TSUB](TSUB.md) |
 | TSUBS | [TSUBS](TSUBS.md) |
 | TTRI | [TTRI](TTRI.md) |

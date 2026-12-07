@@ -70,7 +70,7 @@ void TMOV(D &dst, S &&src);
 
 整块发布显式指定单 bit PEMask；组装调用显式指定参与集合。源/目标布局决定 RowMajor 复制、CUBE→ND 或 ND→CUBE，源与目标 dtype 保持一致。Shared 组装的 Local 源和目标 Part 的容量关系按 [Shared 存储合同](StorageBoundaries.md)。
 
-`is_cube_layout_v<O>` 查询计算视图是否为 CUBE 布局；Shared→Local CUBE 的目标使用完整 Local M16/M32 Tile。PEMask 的合法值、位序和零值行为见 [Shared TMOV 的 PEMask](StorageBoundaries.md#shared-tmov-的-pemask)。
+`is_cube_layout_v<D>` 查询计算视图是否为 CUBE 布局；Shared→Local CUBE 的目标使用完整 Local M16/M32 Tile。PEMask 的合法值、位序和零值行为见 [Shared TMOV 的 PEMask](StorageBoundaries.md#shared-tmov-的-pemask)。
 
 ### Shared ND 读取与 Local Writer
 
@@ -79,6 +79,13 @@ void TMOV(D &dst, S &&src);
 本库将 Shared→Local ND 的 Writer 形式展开为两次 TMOV：先把 Shared 视图复制到完整 Local 临时 Tile，再以 Local→Local TMOV 写入 Writer。临时 Tile 使用 Part 的类型、形状和容量；第二次调用携带 Writer 的 parent 身份、阶段、偏移与范围。两步在同一参与 PE 内按数据依赖执行，临时值存活至第二步完成。PEMask=0 时整个调用按严格 no-op 处理；其他掩码只在选中的 PE 执行这两步。
 
 例如 16×16 FP32 parent 容量为1024B，8×16 Part 容量为512B。每次先读取512B的 Shared 片段，再向 parent 的指定 CELL 区间写入512B。LAST 完成组装后，finish 交出完整 parent。
+
+### CUBE→Shared ND 的 Writer 容量与放置
+
+
+完整输出要求源和 Shared parent 容量相等。Writer 输出要求源与 Part 容量相等；parent 可大于 Part。源 M16/M32 的物理列数必须等于由源容量和 dtype 推导的精确列数，Shared parent 保持此列距。cell_offset 使用128B单位，插入范围须完全落在 parent 内。有效源元素按逻辑坐标转换；padding 写 raw 零并保留未定义状态。
+
+例如 FP32 M16 源16×8占512B，Part也为512B；Shared parent32×8占1024B。偏移0、4分别选择parent的前、后16行。这验证片段几何。跨PE阶段、调用位置及发布还受[Shared提交核对项](../TileOpContractEvidence.md#shared-提交身份)约束。
 
 ## 示例
 
@@ -105,7 +112,7 @@ void shared_to_cube(Cube &dst, SharedTile<ND> &src) {
 }
 ```
 
-src已发布、512B、有效16×8且全为3，PE0得到相同逻辑元素的独立M16结果。Shared Reader从第4行起读取完整16行、尾行以及M32 b64的完整例子见[专用入口](TMOV_SHARED_ND_TO_CUBE.md#完整行子视图与尾行)；将其中调用名替换为TMOV，参数、角色与结果相同。
+src已发布、512B、有效16×8且全为3，PE0得到相同逻辑元素的独立M16结果。完整行子视图、尾行和M32 b64示例见本页后文。
 
 ### Shared Reader 到完整 Local ND
 
@@ -130,7 +137,7 @@ void pe0(Part &dst, SharedTile<Parent> &src) {
 
 `pe0` 由 PE0 调用，得到 128 个 `0x10`；输出可作为后续操作的 Local 输入。
 
-### Shared Reader 到 Local Writer 的几何问题输入
+### Shared Reader 到 Local Writer
 
 ```cpp
 #include <common/pto_tileop.hpp>
@@ -193,7 +200,52 @@ SharedTile<Shape> publish(Shape &local, size_t pe) {
 
 四PE在同一调用位置执行，pe分别为0..3，同一次协作输出须映射到同一个Sx与生产身份。各Local源容量512B、有效4×8，元素`(r,c)`初始化为`0x1000 + pe*0x100 + r*16 + c`。本次只复制每个源第一物理行的128B范围，目标offset分别为0/1/2/3 CELL；发布后Shared有效4×8，第r行第c列为`0x1000 + r*0x100 + c`，列8..15保留未定义padding。
 
-每个请求编码INIT_LAST；实际PE提交owner将首个到达请求建立为generation，其余请求加入同一generation，收齐参与者及覆盖后发布。先到请求停留在各自STOP处等待，随后消费完成token。固定测试 `PTO-AVS-BLOCK-SHARED-TMOV-COPIED-VIEW-021` 覆盖该提交序列及再次执行的ordinal；C++到同一生产位置、Sx和动态offset的lowering仍需实现验证。跨调用点first/middle/last另由S-SUBMIT跟踪。
+每个请求编码INIT_LAST；实际PE提交owner将首个到达请求建立为generation，其余请求加入同一generation，收齐参与者及覆盖后发布。先到请求停留在各自STOP处等待，随后消费完成token。提交身份与发布规则见 [Shared Writer](StorageBoundaries.md#shared-writer)。
+
+### Local CUBE→Shared ND
+
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using C = VecTileM16<float, 16, 8>;
+using N = Tile<Location::Vec, float, 16, 8>;
+using S = SharedTile<N>;
+void example(S &dst, C &src) {
+  TMOV<8>(dst, src);
+}
+```
+
+src 已定义且容量为 512B，Shared 目标也是 512B；仅 PE0 由掩码 8 参与。 PE0 将 16×8 的 Local CUBE 结果转换为 Shared ND 并发布。
+
+
+
+### 完整行子视图与尾行
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using Parent = Tile<Location::Vec, float, 32, 8, BLayout::RowMajor, 20, 8>;
+using Part = Tile<Location::Vec, float, 16, 8>;
+using Cube = VecTileM16<float, 16, 8>;
+void from_row4(Cube &dst, SharedTile<Parent> &src) {
+  TileReader<SharedTile<Parent>> reader(src);
+  TMOV<8>(dst, reader.read<Part>(1, 16, 8));
+}
+void tail_from_row8(Cube &dst, SharedTile<Parent> &src) {
+  TileReader<SharedTile<Parent>> reader(src);
+  TMOV<8>(dst, reader.read<Part>(2, 12, 8));
+}
+using WideND = Tile<Location::Vec, uint64_t, 32, 2>;
+using WideCube = VecTileM32<uint64_t, 32, 2>;
+void b64(WideCube &dst, SharedTile<WideND> &src) {
+  TMOV<8>(dst, src);
+}
+```
+
+src已完整发布。FP32 parent有效20×8、物理32×8，src[r,c]=100*r+c。每行32B，CELL偏移1/2分别为第4/8行起点；两片均覆盖16个完整物理行且容量512B。from_row4结果有效16×8，dst[r,c]=100*(r+4)+c；tail_from_row8结果有效12×8，值为100*(r+8)+c，其余物理位置写raw零并保持在有效域外。静态dst getter仍为16，后续消费者显式选择12行。b64源与目标容量均512B，M32每逻辑列采用两个CELL，值原位复制。
+
+mask8只选择PE0，mask0不读取Shared或分配Local；完整来源沿用前例，四PE mask15各得独立结果。子视图要求起点对齐物理行且覆盖完整16/32行，源物理行不足时拒绝。示例验证状态见 [覆盖记录](../TileOpManualCoverage.md)。
 
 ## 公共规则与相关接口
 

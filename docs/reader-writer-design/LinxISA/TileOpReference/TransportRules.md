@@ -1,14 +1,14 @@
 # 存储、复制与预取：公共规则
 
-**算子声明：** [GMOV](GMOV.md)、[TMOV](TMOV.md)、[TMOV_CUBE_TO_SHARED_ND](TMOV_CUBE_TO_SHARED_ND.md)、[TMOV_SHARED_ND_TO_CUBE](TMOV_SHARED_ND_TO_CUBE.md)、[TPREFETCH](TPREFETCH.md)、[TSTORE](TSTORE.md)、[TSTORE_PART](TSTORE_PART.md)。
+**算子声明：** [GMOV](GMOV.md)、[TMOV](TMOV.md)、[TPREFETCH](TPREFETCH.md)、[TSTORE](TSTORE.md)。
 
 头文件 `<common/pto_tileop.hpp>`，命名空间 `pto`。GM→Tile 的全部 TLOAD 声明见 [TLOAD](TLOAD.md)。本章接口返回 void，传输保留 dtype，不执行算术转换。
 
-## TSTORE / TSTORE_PART
+## TSTORE
 
 
 
-src 是已定义 Local/已发布 Shared 输入；dst 是 GM 内存写目标。写入有效矩形，GM 地址与行距来自 global_tensor，写入元素数由有效矩形确定。CUBE 形式按逻辑元素转换到 GM ND 布局；不能把 CUBE 原始 CELL 排列当作普通连续矩阵。GM dtype、可访问范围与源有效矩形必须匹配；不承诺把 padding 写入 GM。TSTORE_PART 的 PEMask 是编译期参与 PE 选择，默认 15。
+src 是已定义 Local/已发布 Shared 输入；dst 是 GM 内存写目标。写入有效矩形，GM 地址与行距来自 global_tensor，写入元素数由有效矩形确定。CUBE 形式按逻辑元素转换到 GM ND 布局；不能把 CUBE 原始 CELL 排列当作普通连续矩阵。GM dtype、可访问范围与源有效矩形必须匹配；不承诺把 padding 写入 GM。TSTORE 的 PEMask 是编译期参与 PE 选择，默认 15。
 
 ## TMOV
 

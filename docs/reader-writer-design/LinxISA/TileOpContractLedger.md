@@ -2,7 +2,7 @@
 
 维护规则见 [核对流程](TileOpContractReview.md)。机器可读记录为 [JSON 台账](TileOpContractLedger.json)。
 
-当前登记 135 个操作、274 条重载声明；闭合 271 条。
+当前登记 131 个操作、271 条重载声明；闭合 269 条。
 
 已登记表示从正文提取了声明或查询入口；已核实需要逐项证据。示例存在、页面结构通过均不自动提升为语义已核实。
 
@@ -10,14 +10,14 @@
 
 | 维度 | 已核实 | 不适用 | 有缺口 | 待核对 | 已登记 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 声明 | 274 | 0 | 0 | 0 | 0 |
-| 角色 | 274 | 0 | 0 | 0 | 0 |
-| 类型配对 | 274 | 0 | 0 | 0 | 0 |
-| 形状 | 274 | 0 | 0 | 0 | 0 |
-| 参数编码 | 274 | 0 | 0 | 0 | 0 |
-| 语义 | 271 | 0 | 3 | 0 | 0 |
-| 来源 | 274 | 0 | 0 | 0 | 0 |
-| 示例 | 271 | 0 | 3 | 0 | 0 |
+| 声明 | 271 | 0 | 0 | 0 | 0 |
+| 角色 | 271 | 0 | 0 | 0 | 0 |
+| 类型配对 | 271 | 0 | 0 | 0 | 0 |
+| 形状 | 271 | 0 | 0 | 0 | 0 |
+| 参数编码 | 271 | 0 | 0 | 0 | 0 |
+| 语义 | 269 | 0 | 2 | 0 | 0 |
+| 来源 | 271 | 0 | 0 | 0 | 0 |
+| 示例 | 269 | 0 | 2 | 0 | 0 |
 
 设计合同闭合与实现验证分别记录。示例规范推导完成不代表已编译或已在硬件运行。
 
@@ -56,7 +56,7 @@
 
 | 问题 | 影响重载 | 当前证据与关闭条件 |
 | --- | ---: | --- |
-| S-SUBMIT | 3 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 |
+| S-SUBMIT | 2 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 |
 
 ## 模型验证记录
 
@@ -68,7 +68,6 @@
 | --- | ---: | --- |
 | [TLOAD](#tload) | 1 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 |
 | [TMOV](#tmov) | 1 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 |
-| [TMOV_CUBE_TO_SHARED_ND](#tmov_cube_to_shared_nd) | 1 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 |
 
 ## 操作索引
 
@@ -140,8 +139,7 @@
 | TGPR2T | 1 | 1 | [核对记录](#tgpr2t) |
 | TIMG2COL | 4 | 4 | [核对记录](#timg2col) |
 | TLEA | 1 | 1 | [核对记录](#tlea) |
-| TLOAD | 4 | 3 | [核对记录](#tload) |
-| TLOAD_CUBE | 1 | 1 | [核对记录](#tload_cube) |
+| TLOAD | 5 | 4 | [核对记录](#tload) |
 | TLOG | 1 | 1 | [核对记录](#tlog) |
 | TMATMUL | 4 | 4 | [核对记录](#tmatmul) |
 | TMATMUL_ACC | 4 | 4 | [核对记录](#tmatmul_acc) |
@@ -154,8 +152,6 @@
 | TMIN | 1 | 1 | [核对记录](#tmin) |
 | TMINS | 1 | 1 | [核对记录](#tmins) |
 | TMOV | 4 | 3 | [核对记录](#tmov) |
-| TMOV_CUBE_TO_SHARED_ND | 1 | 0 | [核对记录](#tmov_cube_to_shared_nd) |
-| TMOV_SHARED_ND_TO_CUBE | 1 | 1 | [核对记录](#tmov_shared_nd_to_cube) |
 | TMUL | 1 | 1 | [核对记录](#tmul) |
 | TMULS | 1 | 1 | [核对记录](#tmuls) |
 | TNEG | 1 | 1 | [核对记录](#tneg) |
@@ -202,7 +198,6 @@
 | TSTORE_ATOMIC_MIN | 3 | 3 | [核对记录](#tstore_atomic_min) |
 | TSTORE_ATOMIC_OR | 3 | 3 | [核对记录](#tstore_atomic_or) |
 | TSTORE_ATOMIC_XOR | 3 | 3 | [核对记录](#tstore_atomic_xor) |
-| TSTORE_PART | 1 | 1 | [核对记录](#tstore_part) |
 | TSUB | 1 | 1 | [核对记录](#tsub) |
 | TSUBS | 1 | 1 | [核对记录](#tsubs) |
 | TTRI | 1 | 1 | [核对记录](#ttri) |
@@ -4386,9 +4381,41 @@ void TLOAD(D &&dst, const G &src);
 来源入口：TileOpReference/TLOAD.md；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl；TileOpContractEvidence.md#指令编码与模型容量
 
 关联问题：无已登记问题。
-### TLOAD-e36f728817f4
+### TLOAD-b0ac704d3ba4
 
 声明序号 2；[操作页](TileOpReference/TLOAD.md)。
+
+```cpp
+template <TmaPadValue Pad, Writable D, GlobalMemoryView G>
+  requires is_cube_layout_v<D>
+void TLOAD(D &&dst, const G &src);
+```
+
+| 核对项 | 状态 | 条文入口与证据 |
+| --- | --- | --- |
+| 声明 | 已核实 | 库设计：显式 Pad 的 TLOAD 重载要求 Local CUBE 计算视图；Pad 无默认模板实参。TLOAD(dst, src) 仍选择原重载并采用 Zero，Shared int PEMask 重载由 SharedWritable 区分。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
+| 角色 | 已核实 | GM为可读视图；Local普通Tile或Writer目标，读取目标几何，不读旧payload。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
+| 类型配对 | 已核实 | 源目标同dtype；固定TLOAD已分配传输表；CUBE M16排除b64，M32双CELL，N8按专用carrier规则。 CUBE转换单独排除HiF4X2；N8 U64只允许TLOAD，M32 b64加载/存储走双CELL专用分支。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) [tlsu-layout-conversion.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl) |
+| 形状 | 已核实 | 活动容量128B..256KiB；正有效行列在目标及GM范围内；普通物理行列二次幂，CUBE按dtype/CELL独立推导；Local Part128B..64KiB。 指令容量约束复核：Local单PE完整目标及Part为128B..64KiB；Shared为128B..256KiB，操作专用几何继续适用。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) [TileOpContractEvidence.md#指令编码与模型容量](TileOpContractEvidence.md#指令编码与模型容量) |
+| 参数编码 | 已核实 | B.DIM取目标有效R/C及物理Col；CUBE省略LB2，B.IOR为base/字节stride；Pad=显式Zero/Max/Min/Null，默认Zero。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
+| 语义 | 已核实 | 按逻辑坐标读取raw值，成功发布完整结果；普通加载首个内存故障前的读取事件和部分定义可以保留，结果不视为完整。CUBE物理尾部按Pad，Null未定义。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
+| 来源 | 已核实 | 固定TLOAD及专用weight schema、参数helper；本库GM视图元素stride转换及角色选择分别描述。 本轮仅统一库入口，Pad 映射依照固定 TLOAD.asl；见 TileOpInterfaceConsolidation.md。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
+| 示例 | 已核实 | 本页完整函数M32 FP32加载逐元素等于GM；TLOAD_CUBE尾部20×5有效、32×8物理、Null保持未定义。规范推导，未实际编译或运行。 [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
+
+闭合：已闭合
+
+核对分支：逐参数声明分支；静态/动态有效区域（返回形状静态）；完整对象/声明允许的片段；合法dtype布局配对；正常/边界及错误
+
+公共依赖：C02、C01.local、C05.local、C11.local
+
+验证记录：`{"spec_review": "verified", "compile": "not_run", "hardware": "not_run"}`
+
+来源入口：TileOpReference/TLOAD.md；TileOpReference/TLOAD.md；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl；TileOpContractEvidence.md#指令编码与模型容量
+
+关联问题：无已登记问题。
+### TLOAD-e36f728817f4
+
+声明序号 3；[操作页](TileOpReference/TLOAD.md)。
 
 ```cpp
 template <is_tile_data_v shp, int PEMask, GlobalMemoryView gm_shape>
@@ -4419,7 +4446,7 @@ SharedTile<shp> TLOAD(const gm_shape &src);
 关联问题：无已登记问题。
 ### TLOAD-6b0011126b35
 
-声明序号 3；[操作页](TileOpReference/TLOAD.md)。
+声明序号 4；[操作页](TileOpReference/TLOAD.md)。
 
 ```cpp
 template <WeightLayoutEnum WeightLayout, int PEMask = 1,
@@ -4452,7 +4479,7 @@ void TLOAD(SharedTile<shp> &dst, const gm_shape &src,
 关联问题：无已登记问题。
 ### TLOAD-3789b88276bf
 
-声明序号 4；[操作页](TileOpReference/TLOAD.md)。
+声明序号 5；[操作页](TileOpReference/TLOAD.md)。
 
 ```cpp
 template <int PEMask, SharedWritable D, GlobalMemoryView G>
@@ -4479,40 +4506,6 @@ void TLOAD(D &&dst, const G &src);
 验证记录：`{"spec_review": "in_progress", "compile": "not_run", "hardware": "not_run"}`
 
 来源入口：https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl
-
-关联问题：无已登记问题。
-
-## TLOAD_CUBE
-
-### TLOAD_CUBE-6f9c22e41a78
-
-声明序号 1；[操作页](TileOpReference/TLOAD_CUBE.md)。
-
-```cpp
-template <TmaPadValue Pad = TmaPadValue::Zero, Writable D, GlobalMemoryView G>
-void TLOAD_CUBE(D &&dst, const G &src);
-```
-
-| 核对项 | 状态 | 条文入口与证据 |
-| --- | --- | --- |
-| 声明 | 已核实 | 声明逐参数核对：Pad编译期默认Zero，D/G推导，返回void。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
-| 角色 | 已核实 | GM为可读视图；Local普通Tile或Writer目标，读取目标几何，不读旧payload。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
-| 类型配对 | 已核实 | 源目标同dtype；固定TLOAD已分配传输表；CUBE M16排除b64，M32双CELL，N8按专用carrier规则。 CUBE转换单独排除HiF4X2；N8 U64只允许TLOAD，M32 b64加载/存储走双CELL专用分支。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) [tlsu-layout-conversion.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl) |
-| 形状 | 已核实 | 活动容量128B..256KiB；正有效行列在目标及GM范围内；普通物理行列二次幂，CUBE按dtype/CELL独立推导；Local Part128B..64KiB。 指令容量约束复核：Local单PE完整目标及Part为128B..64KiB；Shared为128B..256KiB，操作专用几何继续适用。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) [TileOpContractEvidence.md#指令编码与模型容量](TileOpContractEvidence.md#指令编码与模型容量) |
-| 参数编码 | 已核实 | B.DIM取目标有效R/C及物理Col；CUBE省略LB2，B.IOR为base/字节stride；Pad=显式Zero/Max/Min/Null，默认Zero。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
-| 语义 | 已核实 | 按逻辑坐标读取raw值，成功发布完整结果；普通加载首个内存故障前的读取事件和部分定义可以保留，结果不视为完整。CUBE物理尾部按Pad，Null未定义。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
-| 来源 | 已核实 | 固定TLOAD及专用weight schema、参数helper；本库GM视图元素stride转换及角色选择分别描述。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
-| 示例 | 已核实 | 本页完整函数M32 FP32加载逐元素等于GM；TLOAD_CUBE尾部20×5有效、32×8物理、Null保持未定义。规范推导，未实际编译或运行。 [TLOAD_CUBE.md](TileOpReference/TLOAD_CUBE.md) [TLOAD.md](TileOpReference/TLOAD.md) [TLOAD.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl) |
-
-闭合：已闭合
-
-核对分支：逐参数声明分支；静态/动态有效区域（返回形状静态）；完整对象/声明允许的片段；合法dtype布局配对；正常/边界及错误
-
-公共依赖：C02、C01.local、C05.local、C11.local
-
-验证记录：`{"spec_review": "verified", "compile": "not_run", "hardware": "not_run"}`
-
-来源入口：TileOpReference/TLOAD_CUBE.md；TileOpReference/TLOAD.md；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TLOAD.asl；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl；TileOpContractEvidence.md#指令编码与模型容量
 
 关联问题：无已登记问题。
 
@@ -6856,14 +6849,14 @@ void TMOV(D &&dst, S &&src);
 
 | 核对项 | 状态 | 条文入口与证据 |
 | --- | --- | --- |
-| 声明 | 已核实 | 返回void，D/S或G分别推导；PEMask显式必填；SharedWritable目标区别Local目标及其他重载。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-| 角色 | 已核实 | Shared完整Tile或Writer目标；已定义Local Tile/Reader输入；CUBE与普通RowMajor按不同容量规则检查。 F06：Shared ND到Local ND允许Local Writer，以完整Local Part临时值和Local TMOV两步展开；ND到CUBE目标为完整Local Tile。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [TileOpContractEvidence.md#全册复核修正20261125](TileOpContractEvidence.md#全册复核修正20261125) |
-| 类型配对 | 已核实 | 按源carrier同dtype传输；ND为普通unboxed RowMajor；CUBE方向另走转换schema，源操作类型兼容分别检查。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-tlsu.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tlsu.asl) |
-| 形状 | 已核实 | RowMajor源容量=Shared parent，片段从源起点取；CUBE源容量=Part，完整输出才=parent。两路径同dtype/列距，128B offset且范围不越parent。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-| 参数编码 | 已核实 | PEMask编码集合0/1/2/4/8/12/14/15，PE0在bit3；完整发布须非零singleton；Writer必须非零并满足阶段/覆盖。128B CELL偏移，WriterSizeCode按Part、ParentSize按parent，Shared大小1..12。无默认mask；B.IOT/B.IOS按相关源/目标一致绑定。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-| 语义 | 有缺口 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-generation-pe-requests.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/operands/shared-generation-pe-requests.asl) |
-| 来源 | 已核实 | 已逐分支追踪shared-tlsu、shared-movement及实际generation owner；CUBE转换专用schema/候选payload另核对，区别库阶段设计与固定执行要求。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-tlsu.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tlsu.asl) [shared-generation-pe-requests.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/operands/shared-generation-pe-requests.asl) |
-| 示例 | 有缺口 | 已有四PE各一次single的完整例。跨调用点多阶段示例依赖阶段请求与arrival关系的规范裁定。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [TMOV.md#四pe各提交一次的-shared-single](TileOpReference/TMOV.md#四pe各提交一次的-shared-single) [block-exec-shared-tmov-copied-view-021.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/tests/asl/block/model/operands/shared-generation-pe-requests/block-exec-shared-tmov-copied-view-021.asl) |
+| 声明 | 已核实 | 返回void，D/S或G分别推导；PEMask显式必填；SharedWritable目标区别Local目标及其他重载。 合并分支：返回void，D/S或G分别推导；PEMask显式必填；SharedWritable目标区别Local目标及其他重载。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
+| 角色 | 已核实 | Shared完整Tile或Writer目标；已定义Local Tile/Reader输入；CUBE与普通RowMajor按不同容量规则检查。 F06：Shared ND到Local ND允许Local Writer，以完整Local Part临时值和Local TMOV两步展开；ND到CUBE目标为完整Local Tile。 合并分支：Shared完整Tile或Writer目标；已定义Local Tile/Reader输入；CUBE与普通RowMajor按不同容量规则检查。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [TileOpContractEvidence.md#全册复核修正20261125](TileOpContractEvidence.md#全册复核修正20261125) |
+| 类型配对 | 已核实 | 按源carrier同dtype传输；ND为普通unboxed RowMajor；CUBE方向另走转换schema，源操作类型兼容分别检查。 合并分支：按源carrier同dtype传输；Local M16/M32→Shared RowMajor，RCPE6M2排除，M32 b64双CELL。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-tlsu.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tlsu.asl) |
+| 形状 | 已核实 | RowMajor源容量=Shared parent，片段从源起点取；CUBE源容量=Part，完整输出才=parent。两路径同dtype/列距，128B offset且范围不越parent。 合并分支：CUBE源容量=WriterSize容量，完整输出才=parent；精确物理列数由容量推导；parent同列距，128*offset+writerBytes<=parentBytes。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
+| 参数编码 | 已核实 | PEMask编码集合0/1/2/4/8/12/14/15，PE0在bit3；完整发布须非零singleton；Writer必须非零并满足阶段/覆盖。128B CELL偏移，WriterSizeCode按Part、ParentSize按parent，Shared大小1..12。无默认mask；B.IOT/B.IOS按相关源/目标一致绑定。 合并分支：PEMask编码集合0/1/2/4/8/12/14/15，PE0在bit3；完整发布须非零singleton；Writer必须非零并满足阶段/覆盖。128B CELL偏移，WriterSizeCode按Part、ParentSize按parent，Shared大小1..12。无默认mask；B.IOT/B.IOS按相关源/目标一致绑定。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
+| 语义 | 有缺口 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 合并分支：规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-generation-pe-requests.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/operands/shared-generation-pe-requests.asl) |
+| 来源 | 已核实 | 已逐分支追踪shared-tlsu、shared-movement及实际generation owner；CUBE转换专用schema/候选payload另核对，区别库阶段设计与固定执行要求。 合并分支：已逐分支追踪shared-tlsu、shared-movement及实际generation owner；CUBE转换专用schema/候选payload另核对，区别库阶段设计与固定执行要求。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-tlsu.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tlsu.asl) [shared-generation-pe-requests.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/operands/shared-generation-pe-requests.asl) |
+| 示例 | 有缺口 | 已有四PE各一次single的完整例。跨调用点多阶段示例依赖阶段请求与arrival关系的规范裁定。 合并分支：已有四PE各一次single的完整例。跨调用点多阶段示例依赖阶段请求与arrival关系的规范裁定。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [TMOV.md#四pe各提交一次的-shared-single](TileOpReference/TMOV.md#四pe各提交一次的-shared-single) [block-exec-shared-tmov-copied-view-021.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/tests/asl/block/model/operands/shared-generation-pe-requests/block-exec-shared-tmov-copied-view-021.asl) |
 
 闭合：未闭合；规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。
 
@@ -6920,14 +6913,14 @@ void TMOV(D &dst, S &&src);
 
 | 核对项 | 状态 | 条文入口与证据 |
 | --- | --- | --- |
-| 声明 | 已核实 | 返回void；PEMask默认15，完整Local D左值引用，SharedReadable S推导；TMOV统一重载以is_cube_layout_v为条件，与ND目标分支互斥。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 角色 | 已核实 | dst是完整Local M16/M32；src为已发布Shared RowMajor完整值或Reader；目标禁止Writer，源只读。 F06：Shared ND到Local ND允许Local Writer，以完整Local Part临时值和Local TMOV两步展开；ND到CUBE目标为完整Local Tile。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) [TileOpContractEvidence.md#全册复核修正20261125](TileOpContractEvidence.md#全册复核修正20261125) |
-| 类型配对 | 已核实 | 按TileCubeLayoutDataTypeSupported校验M16/M32 backing；同dtype原位传输，RCPE6M2排除，b64只用M32双CELL；N8无此方向。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 形状 | 已核实 | 完整源物理行16/32且容量等于目标；Reader选相同容量的完整行范围，128B偏移必须对齐行，保持父列数。有效行min(M,parentValid-origin)，正有效列沿用父；目标容量反推列数精确相等。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 参数编码 | 已核实 | PEMask0/1/2/4/8/12/14/15，默认15；B.IOS和B.IOT mask一致；ND2M16/ND2M32，DTYPE_NONE，LB0/1绑定推导有效形状，LB2=1或精确物理列；无B.ASSEMBLE。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 语义 | 已核实 | 等待Shared整个parent发布，逐选中PE验证源视图/definedness后产生独立完整Local结果；raw值布局转换，尾部raw零，源保持；mask0无效果。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 来源 | 已核实 | shared-tmov-nd-to-cube的FragmentForPE、SchemaLegal、Execute路径，结合TMOVSharedNDToCubeToValue；库静态getter与实际描述符分别描述。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 示例 | 已核实 | 完整16×8源复制；1024B parent有效20行，offset1从行4得到16行、offset2从行8得到12行；b64 32×2双CELL512B复制；mask0和物理行越界边界。规范推导，未编译/运行。 [TMOV.md](TileOpReference/TMOV.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
+| 声明 | 已核实 | 返回void；PEMask默认15，完整Local D左值引用，SharedReadable S推导；TMOV统一重载以is_cube_layout_v为条件，与ND目标分支互斥。 合并分支：返回void；PEMask默认15，完整Local D左值引用，SharedReadable S推导；TMOV统一重载以is_cube_layout_v为条件，与ND目标分支互斥。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
+| 角色 | 已核实 | dst是完整Local M16/M32；src为已发布Shared RowMajor完整值或Reader；目标禁止Writer，源只读。 F06：Shared ND到Local ND允许Local Writer，以完整Local Part临时值和Local TMOV两步展开；ND到CUBE目标为完整Local Tile。 合并分支：dst是完整Local M16/M32；src为已发布Shared RowMajor完整值或Reader；目标禁止Writer，源只读。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) [TileOpContractEvidence.md#全册复核修正20261125](TileOpContractEvidence.md#全册复核修正20261125) |
+| 类型配对 | 已核实 | 按TileCubeLayoutDataTypeSupported校验M16/M32 backing；同dtype原位传输，RCPE6M2排除，b64只用M32双CELL；N8无此方向。 合并分支：按TileCubeLayoutDataTypeSupported校验M16/M32 backing；同dtype原位传输，RCPE6M2排除，b64只用M32双CELL；N8无此方向。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
+| 形状 | 已核实 | 完整源物理行16/32且容量等于目标；Reader选相同容量的完整行范围，128B偏移必须对齐行，保持父列数。有效行min(M,parentValid-origin)，正有效列沿用父；目标容量反推列数精确相等。 合并分支：完整源物理行16/32且容量等于目标；Reader选相同容量的完整行范围，128B偏移必须对齐行，保持父列数。有效行min(M,parentValid-origin)，正有效列沿用父；目标容量反推列数精确相等。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
+| 参数编码 | 已核实 | PEMask0/1/2/4/8/12/14/15，默认15；B.IOS和B.IOT mask一致；ND2M16/ND2M32，DTYPE_NONE，LB0/1绑定推导有效形状，LB2=1或精确物理列；无B.ASSEMBLE。 合并分支：PEMask0/1/2/4/8/12/14/15，默认15；B.IOS和B.IOT mask一致；ND2M16/ND2M32，DTYPE_NONE，LB0/1绑定推导有效形状，LB2=1或精确物理列；无B.ASSEMBLE。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
+| 语义 | 已核实 | 等待Shared整个parent发布，逐选中PE验证源视图/definedness后产生独立完整Local结果；raw值布局转换，尾部raw零，源保持；mask0无效果。 合并分支：等待Shared整个parent发布，逐选中PE验证源视图/definedness后产生独立完整Local结果；raw值布局转换，尾部raw零，源保持；mask0无效果。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
+| 来源 | 已核实 | shared-tmov-nd-to-cube的FragmentForPE、SchemaLegal、Execute路径，结合TMOVSharedNDToCubeToValue；库静态getter与实际描述符分别描述。 合并分支：shared-tmov-nd-to-cube的FragmentForPE、SchemaLegal、Execute路径，结合TMOVSharedNDToCubeToValue；库静态getter与实际描述符分别描述。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
+| 示例 | 已核实 | 完整16×8源复制；1024B parent有效20行，offset1从行4得到16行、offset2从行8得到12行；b64 32×2双CELL512B复制；mask0和物理行越界边界。规范推导，未编译/运行。 合并分支：完整16×8源复制；1024B parent有效20行，offset1从行4得到16行、offset2从行8得到12行；b64 32×2双CELL512B复制；mask0和物理行越界边界。规范推导，未编译/运行。 [TMOV.md](TileOpReference/TMOV.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
 
 闭合：已闭合
 
@@ -6937,75 +6930,7 @@ void TMOV(D &dst, S &&src);
 
 验证记录：`{"spec_review": "verified", "compile": "not_run", "hardware": "not_run"}`
 
-来源入口：TileOpReference/TMOV.md；TileOpReference/TMOV_SHARED_ND_TO_CUBE.md；TileOpContractEvidence.md#shared-读取转换；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl
-
-关联问题：无已登记问题。
-
-## TMOV_CUBE_TO_SHARED_ND
-
-### TMOV_CUBE_TO_SHARED_ND-1577a3f7f9c2
-
-声明序号 1；[操作页](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md)。
-
-```cpp
-template <int PEMask, SharedWritable D, Readable S>
-void TMOV_CUBE_TO_SHARED_ND(D &&dst, const S &src);
-```
-
-| 核对项 | 状态 | 条文入口与证据 |
-| --- | --- | --- |
-| 声明 | 已核实 | 返回void，D/S或G分别推导；PEMask显式必填；SharedWritable目标区别Local目标及其他重载。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-| 角色 | 已核实 | Shared完整Tile或Writer目标；已定义Local Tile/Reader输入；CUBE与普通RowMajor按不同容量规则检查。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-| 类型配对 | 已核实 | 按源carrier同dtype传输；Local M16/M32→Shared RowMajor，RCPE6M2排除，M32 b64双CELL。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-tlsu.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tlsu.asl) |
-| 形状 | 已核实 | CUBE源容量=WriterSize容量，完整输出才=parent；精确物理列数由容量推导；parent同列距，128*offset+writerBytes<=parentBytes。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-| 参数编码 | 已核实 | PEMask编码集合0/1/2/4/8/12/14/15，PE0在bit3；完整发布须非零singleton；Writer必须非零并满足阶段/覆盖。128B CELL偏移，WriterSizeCode按Part、ParentSize按parent，Shared大小1..12。无默认mask；B.IOT/B.IOS按相关源/目标一致绑定。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-| 语义 | 有缺口 | 规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-generation-pe-requests.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/operands/shared-generation-pe-requests.asl) |
-| 来源 | 已核实 | 已逐分支追踪shared-tlsu、shared-movement及实际generation owner；CUBE转换专用schema/候选payload另核对，区别库阶段设计与固定执行要求。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) [shared-tlsu.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tlsu.asl) [shared-generation-pe-requests.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/operands/shared-generation-pe-requests.asl) |
-| 示例 | 有缺口 | 已有四PE各一次single的完整例。跨调用点多阶段示例依赖阶段请求与arrival关系的规范裁定。 [TMOV_CUBE_TO_SHARED_ND.md](TileOpReference/TMOV_CUBE_TO_SHARED_ND.md) [TileOpContractEvidence.md#shared-放置与加载维度](TileOpContractEvidence.md#shared-放置与加载维度) [TileOpContractEvidence.md#shared-提交身份](TileOpContractEvidence.md#shared-提交身份) |
-
-闭合：未闭合；规范已明确Shared continuation与每PE一次加入generation；需明确跨调用点first/middle/last各次请求与一次arrival的关系，完成库映射。
-
-核对分支：完整singleton输出/Shared Writer；普通RowMajor/CUBE专用几何；跨PE提交身份/覆盖发布
-
-公共依赖：尚未完成依赖绑定。
-
-验证记录：`{"spec_review": "in_progress", "compile": "not_run", "hardware": "not_run"}`
-
-来源入口：待定位。
-
-关联问题：无已登记问题。
-
-## TMOV_SHARED_ND_TO_CUBE
-
-### TMOV_SHARED_ND_TO_CUBE-b54feabfcbdc
-
-声明序号 1；[操作页](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md)。
-
-```cpp
-template <int PEMask = 15, is_local_tile_v D, SharedReadable S>
-void TMOV_SHARED_ND_TO_CUBE(D &dst, const S &src);
-```
-
-| 核对项 | 状态 | 条文入口与证据 |
-| --- | --- | --- |
-| 声明 | 已核实 | 返回void；PEMask默认15，完整Local D左值引用，SharedReadable S推导；TMOV统一重载以is_cube_layout_v为条件，与ND目标分支互斥。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 角色 | 已核实 | dst是完整Local M16/M32；src为已发布Shared RowMajor完整值或Reader；目标禁止Writer，源只读。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 类型配对 | 已核实 | 按TileCubeLayoutDataTypeSupported校验M16/M32 backing；同dtype原位传输，RCPE6M2排除，b64只用M32双CELL；N8无此方向。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 形状 | 已核实 | 完整源物理行16/32且容量等于目标；Reader选相同容量的完整行范围，128B偏移必须对齐行，保持父列数。有效行min(M,parentValid-origin)，正有效列沿用父；目标容量反推列数精确相等。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 参数编码 | 已核实 | PEMask0/1/2/4/8/12/14/15，默认15；B.IOS和B.IOT mask一致；ND2M16/ND2M32，DTYPE_NONE，LB0/1绑定推导有效形状，LB2=1或精确物理列；无B.ASSEMBLE。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 语义 | 已核实 | 等待Shared整个parent发布，逐选中PE验证源视图/definedness后产生独立完整Local结果；raw值布局转换，尾部raw零，源保持；mask0无效果。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 来源 | 已核实 | shared-tmov-nd-to-cube的FragmentForPE、SchemaLegal、Execute路径，结合TMOVSharedNDToCubeToValue；库静态getter与实际描述符分别描述。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-| 示例 | 已核实 | 完整16×8源复制；1024B parent有效20行，offset1从行4得到16行、offset2从行8得到12行；b64 32×2双CELL512B复制；mask0和物理行越界边界。规范推导，未编译/运行。 [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TMOV_SHARED_ND_TO_CUBE.md](TileOpReference/TMOV_SHARED_ND_TO_CUBE.md) [TileOpContractEvidence.md#shared-读取转换](TileOpContractEvidence.md#shared-读取转换) [shared-tmov-nd-to-cube.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl) |
-
-闭合：已闭合
-
-核对分支：完整Shared/Reader；M16/M32；b64 M32；mask0/非零；完整有效行/尾行；128B offset/完整物理行
-
-公共依赖：C01.local、C01.shared、C04.shared、C11.shared_read
-
-验证记录：`{"spec_review": "verified", "compile": "not_run", "hardware": "not_run"}`
-
-来源入口：TileOpReference/TMOV_SHARED_ND_TO_CUBE.md；TileOpContractEvidence.md#shared-读取转换；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl
+来源入口：TileOpReference/TMOV.md；TileOpReference/TMOV.md；TileOpContractEvidence.md#shared-读取转换；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/shared-tmov-nd-to-cube.asl
 
 关联问题：无已登记问题。
 
@@ -8477,14 +8402,14 @@ void TSTORE(G &dst, S &&src);
 
 | 核对项 | 状态 | 条文入口与证据 |
 | --- | --- | --- |
-| 声明 | 已核实 | void写回重载；G推导可写GM，S按Local/Shared约束互斥；Shared PEMask默认15。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 角色 | 已核实 | src只读Shared完整值/Reader，等待已发布generation。GM内容out；无Tile输出。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 类型配对 | 已核实 | src/GM同dtype，固定TSTORE传输表与布局逐项匹配；Shared RowMajor，Local普通/CUBE转换按布局位宽检查。 CUBE转换单独排除HiF4X2；N8 U64只允许TLOAD，M32 b64加载/存储走双CELL专用分支。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) [tlsu-layout-conversion.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl) |
-| 形状 | 已核实 | 正有效矩形来自源；Reader保持物理列距，GM覆盖该矩形；物理容量独立于实际写回量。 指令容量约束复核：Local单PE完整目标及Part为128B..64KiB；Shared为128B..256KiB，操作专用几何继续适用。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) [TileOpContractEvidence.md#指令编码与模型容量](TileOpContractEvidence.md#指令编码与模型容量) |
-| 参数编码 | 已核实 | GM元素stride换算B.IOR字节stride；Local转换绑定显式有效R/C；Shared mask0/1/2/4/8/12/14/15，PE0对应8。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 语义 | 已核实 | 源快照后访问，普通存储首个内存故障停止，先前GM效果可保留；等待Shared无读/写，mask0无效果。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 来源 | 已核实 | 固定TSTORE contract及Transport/StorageBoundaries；库视图、Reader借用与Shared mask由声明明确。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 示例 | 已核实 | Local32×32写1024个3；Shared16×8单PE写128个7（PART示例FP32写同源值）；mask0与后续行故障边界按规范推导。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
+| 声明 | 已核实 | void写回重载；G推导可写GM，S按Local/Shared约束互斥；Shared PEMask默认15。 合并分支：void写回重载；G推导可写GM，S按Local/Shared约束互斥；Shared PEMask默认15。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
+| 角色 | 已核实 | src只读Shared完整值/Reader，等待已发布generation。GM内容out；无Tile输出。 合并分支：src只读Shared完整值/Reader，等待已发布generation。GM内容out；无Tile输出。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
+| 类型配对 | 已核实 | src/GM同dtype，固定TSTORE传输表与布局逐项匹配；Shared RowMajor，Local普通/CUBE转换按布局位宽检查。 CUBE转换单独排除HiF4X2；N8 U64只允许TLOAD，M32 b64加载/存储走双CELL专用分支。 合并分支：src/GM同dtype，固定TSTORE传输表与布局逐项匹配；Shared RowMajor，Local普通/CUBE转换按布局位宽检查。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) [tlsu-layout-conversion.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl) |
+| 形状 | 已核实 | 正有效矩形来自源；Reader保持物理列距，GM覆盖该矩形；物理容量独立于实际写回量。 指令容量约束复核：Local单PE完整目标及Part为128B..64KiB；Shared为128B..256KiB，操作专用几何继续适用。 合并分支：正有效矩形来自源；Reader保持物理列距，GM覆盖该矩形；物理容量独立于实际写回量。 指令容量约束复核：Local单PE完整目标及Part为128B..64KiB；Shared为128B..256KiB，操作专用几何继续适用。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) [TileOpContractEvidence.md#指令编码与模型容量](TileOpContractEvidence.md#指令编码与模型容量) |
+| 参数编码 | 已核实 | GM元素stride换算B.IOR字节stride；Local转换绑定显式有效R/C；Shared mask0/1/2/4/8/12/14/15，PE0对应8。 合并分支：GM元素stride换算B.IOR字节stride；Local转换绑定显式有效R/C；Shared mask0/1/2/4/8/12/14/15，PE0对应8。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
+| 语义 | 已核实 | 源快照后访问，普通存储首个内存故障停止，先前GM效果可保留；等待Shared无读/写，mask0无效果。 合并分支：源快照后访问，普通存储首个内存故障停止，先前GM效果可保留；等待Shared无读/写，mask0无效果。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
+| 来源 | 已核实 | 固定TSTORE contract及Transport/StorageBoundaries；库视图、Reader借用与Shared mask由声明明确。 合并分支：固定TSTORE contract及Transport/StorageBoundaries；库视图、Reader借用与Shared mask由声明明确。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
+| 示例 | 已核实 | Local32×32写1024个3；Shared16×8单PE写128个7（PART示例FP32写同源值）；mask0与后续行故障边界按规范推导。 合并分支：Local32×32写1024个3；Shared16×8单PE写128个7（PART示例FP32写同源值）；mask0与后续行故障边界按规范推导。 [TSTORE.md](TileOpReference/TSTORE.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
 
 闭合：已闭合
 
@@ -9271,40 +9196,6 @@ void TSTORE_ATOMIC_XOR(G &dst, S &&src, P &&active);
 验证记录：`{"spec_review": "verified", "compile": "not_run", "hardware": "not_run"}`
 
 来源入口：TileOpReference/TSTORE_ATOMIC_XOR.md；TileOpContractEvidence.md#规则地址原子存储；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-atomic-tstore.asl；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/atomic-tstore.asl；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/memory/gm-atom-red.asl；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/tests/asl/block/model/dispatch/tlsu-atomic-tstore/block-exec-tstore-atomic-shared-fault-001.asl；TileOpContractEvidence.md#指令编码与模型容量
-
-关联问题：无已登记问题。
-
-## TSTORE_PART
-
-### TSTORE_PART-bfa88446c4a5
-
-声明序号 1；[操作页](TileOpReference/TSTORE_PART.md)。
-
-```cpp
-template <int PEMask = 15, GlobalMemoryView G, SharedReadable S>
-void TSTORE_PART(G &dst, const S &src);
-```
-
-| 核对项 | 状态 | 条文入口与证据 |
-| --- | --- | --- |
-| 声明 | 已核实 | void写回重载；G推导可写GM，S按Local/Shared约束互斥；Shared PEMask默认15。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 角色 | 已核实 | src只读Shared完整值/Reader，等待已发布generation。GM内容out；无Tile输出。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 类型配对 | 已核实 | src/GM同dtype，固定TSTORE传输表与布局逐项匹配；Shared RowMajor，Local普通/CUBE转换按布局位宽检查。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 形状 | 已核实 | 正有效矩形来自源；Reader保持物理列距，GM覆盖该矩形；物理容量独立于实际写回量。 指令容量约束复核：Local单PE完整目标及Part为128B..64KiB；Shared为128B..256KiB，操作专用几何继续适用。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) [TileOpContractEvidence.md#指令编码与模型容量](TileOpContractEvidence.md#指令编码与模型容量) |
-| 参数编码 | 已核实 | GM元素stride换算B.IOR字节stride；Local转换绑定显式有效R/C；Shared mask0/1/2/4/8/12/14/15，PE0对应8。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 语义 | 已核实 | 源快照后访问，普通存储首个内存故障停止，先前GM效果可保留；等待Shared无读/写，mask0无效果。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 来源 | 已核实 | 固定TSTORE contract及Transport/StorageBoundaries；库视图、Reader借用与Shared mask由声明明确。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-| 示例 | 已核实 | Local32×32写1024个3；Shared16×8单PE写128个7（PART示例FP32写同源值）；mask0与后续行故障边界按规范推导。 [TSTORE_PART.md](TileOpReference/TSTORE_PART.md) [TSTORE.asl](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl) [TransportRules.md](TileOpReference/TransportRules.md) [StorageBoundaries.md](TileOpReference/StorageBoundaries.md) |
-
-闭合：已闭合
-
-核对分支：逐参数声明分支；静态/动态有效区域（返回形状静态）；完整对象/声明允许的片段；合法dtype布局配对；正常/边界及错误
-
-公共依赖：C02、C01.shared、C04.shared、C11.shared_read
-
-验证记录：`{"spec_review": "verified", "compile": "not_run", "hardware": "not_run"}`
-
-来源入口：TileOpReference/TSTORE_PART.md；https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/memory-and-data-movement/regular/TSTORE.asl；TileOpReference/TransportRules.md；TileOpReference/StorageBoundaries.md；TileOpContractEvidence.md#指令编码与模型容量
 
 关联问题：无已登记问题。
 

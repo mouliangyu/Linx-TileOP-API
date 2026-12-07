@@ -6,10 +6,22 @@
 
 ## 声明与重载
 
-本页按下列顺序列出全部重载；实参类型与参数列表共同决定选择。各重载的存储角色和专用要求见后文。
+实参类型、显式模板参数与参数列表共同决定重载选择。
+
+| 调用形式 | 选择条件 | 默认行为 |
+| --- | --- | --- |
+| `TLOAD(dst, src)` | Local Writable 目标 | CUBE 目标使用 Zero padding |
+| `TLOAD<Pad>(dst, src)` | Local CUBE Writable 目标 | Pad 显式指定 |
+| `TLOAD<shp, PEMask>(src)` | 返回完整 SharedTile | shp、PEMask 显式指定 |
+| `TLOAD<WeightLayout, PEMask>(dst, src, params)` | 完整 Shared 权重目标 | PEMask 默认 1 |
+| `TLOAD<PEMask>(dst, src)` | SharedWritable 目标 | PEMask 显式指定 |
 
 ```cpp
 template <Writable D, GlobalMemoryView G>
+void TLOAD(D &&dst, const G &src);
+
+template <TmaPadValue Pad, Writable D, GlobalMemoryView G>
+  requires is_cube_layout_v<D>
 void TLOAD(D &&dst, const G &src);
 
 template <is_tile_data_v shp, int PEMask, GlobalMemoryView gm_shape>
@@ -43,6 +55,7 @@ constexpr WeightTLOADParams make_weight_tload_params(
 
 | 模板参数 | 含义或约束 | 默认值 / 推导 |
 | --- | --- | --- |
+| `Pad` | Local CUBE 尾部填充值：Zero、Max、Min、Null | 显式指定；仅 CUBE 重载 |
 | `D` | 对应函数参数的计算视图类型，约束见声明 | 由实参推导 |
 | `G` | GlobalMemoryView 的元素类型、基址和访问属性 | 由实参推导 |
 | `shp` | Shared 形状类型 | 返回值形式须显式指定；目标实参形式可推导 |
@@ -53,6 +66,7 @@ constexpr WeightTLOADParams make_weight_tload_params(
 | 重载 | 参数 | 协议或存储角色 | 普通 Tile | Reader 片段 | Writer 输出描述 |
 | --- | --- | --- | --- | --- | --- |
 | Local TLOAD | `dst` | Writable | Local | — | Local Writer |
+| 显式 Pad 的 Local CUBE TLOAD | `dst` | Writable | Local CUBE | — | Local CUBE Writer |
 | Shared 目标形式 | `dst` | SharedWritable | Shared | — | Shared Writer |
 | 权重加载 | `dst` | SharedTile<shp> | 完整 Shared | — | — |
 
@@ -79,7 +93,7 @@ constexpr WeightTLOADParams make_weight_tload_params(
 
 例如 `make_weight_tload_params(20, 64, 3, 3, 2, 32)` 得 `shape_word=0x0000030300400014`、`start_word=0x0000002000000002`。正通道/核维度、窗口和C0对齐在加载时按本页要求检查。源基址、shape_word、start_word依次绑定同一条三源B.IOR，目标selector为0。
 
-显式选择 CUBE padding 的入口见 [TLOAD_CUBE](TLOAD_CUBE.md)；TLOAD 的 CUBE 路径使用 Zero padding。
+普通 `TLOAD(dst, src)` 的 CUBE 目标使用 Zero padding。CUBE 目标也可用 `TLOAD<Pad>(dst, src)` 显式选择 Zero、Max、Min 或 Null；Pad 形式只接受 Local CUBE 目标。
 
 ## 操作语义
 
@@ -88,6 +102,8 @@ constexpr WeightTLOADParams make_weight_tload_params(
 ```text
 dst[r,c] = load(src.base + r * row_stride_bytes + c * sizeof(element))
 ```
+
+Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区域，物理列距也由 parent 提供。GM 必须覆盖实际访问的地址集合。CUBE 重载保持逻辑元素坐标，同时改变物理排列。加载不读取旧 dst，不修改 GM。
 
 ## 合法组合与限制
 
@@ -100,8 +116,6 @@ dst[r,c] = load(src.base + r * row_stride_bytes + c * sizeof(element))
 | 创建静态形状 Shared 结果 | `TLOAD<Shape, PEMask>(src)` |
 | 写入指定 Shared 描述 | `TLOAD<PEMask>(dst, src)`，Shared目标重载；动态有效区域预先设置在dst上 |
 | 卷积权重 → Shared NK | `TLOAD<OHWI2NK/ OIHW2NK>(dst, src, params)` |
-
-Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区域，物理列距也由 parent 提供。GM 必须覆盖实际访问的地址集合。CUBE 重载保持逻辑元素坐标，同时改变物理排列。加载不读取旧 dst，不修改 GM。
 
 `global_tensor` 构造器的 stride 按**元素**表达，wrapper 的 `GetStrideBytes(3)` 换算为汇编所需**字节**跨度。传入 pitched 子矩阵时不能提前再乘一次元素字节数。packed 类型的地址关系按其存储格式计算，不能直接套用上面的 `sizeof(element)` 公式。
 
@@ -116,7 +130,7 @@ Local 的 R/C 来自目标计算视图；Shared 的 R/C 来自 parent 有效区�
 | Shared Writer mask | 显式1、2、4、8、12、14、15，按组装阶段及覆盖规则使用 |
 | Shared 权重 mask | 此公开重载仅接受单 bit：1、2、4、8 |
 
-统一 CUBE 入口使用默认 Zero padding；普通加载的有效区外数据不作为已定义结果使用。Local 输出接受普通 Tile 或 Writer 输出描述，按计算视图选择普通/CUBE 布局转换；Reader 片段不能作为目标。
+普通 CUBE 加载使用 Zero padding；`TLOAD<Pad>` 可指定 Zero、Max、Min 或 Null。Max/Min 使用 dtype 对应的填充值，Null 尾部保持未定义。普通加载的有效区外数据不作为已定义结果使用。Local 输出按计算视图选择普通/CUBE 布局转换，操作数角色见参数表。Pad 仅对 CUBE 转换重载有效。
 
 cin/cout 为正通道数，kernel_h/kernel_w 为 1..255；n_start/k_start 分别是 N/K 元素窗口起点。OHWI 源为 `[Cout,Kh,Kw,Cin]`，OIHW 源为 `[Cout,Cin,Kh,Kw]`。输出为非 boxed、非 CUBE 的 RowMajor Shared `[N,K]`；K 规范顺序是 `[kh,kw,c1,c0]`，c0 最快，补齐通道写 raw zero 且不读取 GM。K 起点和有效 K 必须按 dtype 的 C0 对齐。
 
@@ -136,7 +150,7 @@ Shared generation 必须完成发布才能被消费者使用。分片加载的�
 
 Shared 分片与发布的完整要求见 [Shared 存储合同](StorageBoundaries.md)。
 
-[TLOAD_CUBE](TLOAD_CUBE.md) 支持选择 CUBE padding，默认 Zero；普通 TLOAD 的 CUBE 路径使用 Zero。关联写入仍使用同名入口和 Writer 阶段，不增加 `_ASS` 名称。Shared 首次 producer 建立 generation，后续阶段引用它；Shared mask 及物理范围须满足发布合同。
+显式 CUBE padding 示例见本页“CUBE padding 与尾片”。关联写入仍使用同名入口和 Writer 阶段，不增加 `_ASS` 名称。Shared 首次 producer 建立 generation，后续阶段引用它；Shared mask 及物理范围须满足发布合同。
 
 完整Shared目标与返回值形式由一个显式选择的PE发布整个parent；多PE写入由Shared Writer提供B.ASSEMBLE范围和阶段。此规则与[Shared发布合同](StorageBoundaries.md#shared-writer)一致，默认调用不会隐式重叠写同一个parent。
 
@@ -196,7 +210,22 @@ void load_weights(Shared &dst, const __half *weights) {
 
 这些函数按内联设备代码使用。每个input/weights指向256B连续可读FP16数据，元素初始化为其线性下标。仅PE0执行整块Shared发布，结果逻辑值为r*16+c。权重例的C0=16、C1=1、K=16、N=8，OHWI地址与输出NK一致。单bit mask为1/2/4/8时分别选择对应PE完成整块发布；多PE的组装另按Writer分支调用。
 
-Local边界：M16排除b64，M32的b64采用双CELL；N8的U64仅用于允许的参数载体加载，后续消费者仍检查自身类型域。CUBE padding可通过TLOAD_CUBE显式选择。以上示例及边界按规范推导，尚未编译或运行硬件。
+### CUBE padding 与尾片
+
+```cpp
+#include <common/pto_tileop.hpp>
+using namespace pto;
+using Tail = VecTileM32<float, 32, 8, 20, 5>;
+using Source = global_tensor<const float, RowMajor<20, 5>>;
+void load_tail(Tail &dst, const float *input) {
+  Source src(input);
+  TLOAD<TmaPadValue::Null>(dst, src);
+}
+```
+
+input 指向100个连续可读FP32值，结果有效20×5逐元素相等；物理M32 32×8为1024B，其余位置为未定义Null padding。Pad=Zero时尾部写原始零，Max/Min分别使用dtype对应的极值padding。GM故障的部分读取/定义状态沿用本页TLOAD合同。
+
+Local边界：M16排除b64，M32的b64采用双CELL；N8的U64仅用于允许的参数载体加载，后续消费者仍检查自身类型域。以上示例及边界按规范推导，尚未编译或运行硬件。
 
 
 ## 公共规则与相关接口

@@ -68,6 +68,8 @@ D/S 分别决定目标/源 dtype；dst(out) 接收转换结果，src(in) 提供�
 
 源目标 dtype 按类型配对规则选择；E8M0、E6M2、RCPE6M2、packed 格式各有额外转换规则。普通同类型目标与源alias时读取完整旧源快照。默认Pad为Null、Sat=0、Canonicalize=0；类型/容量/编码预检后一起发布payload、状态和描述符。特殊格式的完整配对表与默认舍入见 [数值参考](Numerics.md#tcvt-类型配对)。
 
+固定依据：[TileOperandsLegal_TCVTToValue](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/tcvt-value-operands.asl)。Local完整载体与Part分别经过B.IOT及范围字段的SizeCode 1..10检查，上限均为64KiB。
+
 ## 示例
 
 ```cpp
@@ -228,8 +230,6 @@ S4/S8的容量分别为128B/256B。`widen` 输入4位编码 `0xf` 时，按有�
 
 本接口同时遵守 [CompareConvert 公共参数、类型、形状、别名及示例](CompareConvertRules.md)。该页中的规则与本页声明共同构成调用合同。
 
-**分片坐标与形状：** [Reader/Writer 的片段位置与范围](FragmentGeometry.md)。
+**分片坐标与形状：** [分片几何合同](FragmentGeometry.md)。
 
 [返回算子索引](README.md)
-
-固定依据：[TileOperandsLegal_TCVTToValue](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/tile/model/legality/tcvt-value-operands.asl)。Local完整载体与Part分别经过B.IOT及范围字段的SizeCode 1..10检查，上限均为64KiB。

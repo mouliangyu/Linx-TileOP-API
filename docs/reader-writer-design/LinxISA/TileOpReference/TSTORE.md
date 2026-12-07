@@ -57,6 +57,8 @@ Shared重载的PEMask可为0、1、2、4、8、12、14、15；0为严格no-op。
 
 CUBE↔GM 布局转换采用 `BundleCubeTransportDataTypeSupported` 的类型域：HiF4X2 排除；M32 的 FP64/S64/U64 使用双 CELL；N8 的 U64 只用于 ND2N8 加载参数载体。普通 RowMajor 传输按普通 TLSU 类型域检查。固定依据：[CUBE transport dispatch](https://github.com/PTO-ISA/pto-spec/blob/a89a53d48f5708328be609fe2e6296ac8bdb4bc2/asl/block/model/dispatch/tlsu-layout-conversion.asl)。
 
+Shared 源的 payload 和发布状态保持。`TSTORE<0>` 为严格 no-op；Shared Reader 保持 parent 物理行距，GM 起点及元素行距由目标视图独立提供。
+
 ## 示例
 
 ```cpp

@@ -31,7 +31,7 @@ void TPREFETCH(const G &src, uint32_t valid_col, uint32_t valid_row);
 
 dtype为已分配的非packed数值载体，含64位；packed4不属于本路径。为四个 PE 请求 GM 矩形预取，没有 Tile 输出，也不更新有效区元数据。新库接受可读 RowMajor GlobalMemoryView，包括 global_tensor 的动态视图及 subview；按视图绑定基址、物理列数和元素行距。物理列数须为非零二次幂且覆盖 valid_col，行距须覆盖所访问列。valid_col、valid_row 均为元素数量，无默认值，正值且不超过源形状。调用不替代 TLOAD 或同步；不能把预取完成当作数据已装入 Tile。
 
-`G` / `gm_shape` 满足 [GlobalMemoryView](CommonTypes.md#globalmemoryview)。源 GM 必须可读；预取不产生 Tile 值。GM 形状和步长约束仍按本页传输规则检查，不能仅凭满足类型协议省略地址、范围和权限要求。
+`G` 满足 [GlobalMemoryView](CommonTypes.md#globalmemoryview)。源 GM 必须可读；预取不产生 Tile 值。GM 形状和步长约束仍按本页传输规则检查，不能仅凭满足类型协议省略地址、范围和权限要求。
 
 ## 示例
 

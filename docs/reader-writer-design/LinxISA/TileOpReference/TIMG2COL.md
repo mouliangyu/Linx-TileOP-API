@@ -45,11 +45,11 @@ void TIMG2COL(SharedTile<Shape> &dst, const G &src, TIMG2COLParams params);
 | `PEMask` | 编译期参与 PE 位掩码，含义及可用集合按本操作合同 | 显式指定 |
 | `Shape` | 完整 Shared 形状类型 | 由实参推导 |
 
-| 输出形式 | dst | 执行方式 |
-| --- | --- | --- |
-| Local CUBE | 完整 Local M16/M32 Tile | 直接产生完整 Local 输出 |
-| 四 PE Shared ND | Shared Writer 阶段描述 | 必须显式组装，阶段固定对应 PE 身份，见下文 |
-| 单 PE Shared ND | 完整 SharedTile | 单次发布完整 Shared 输出 |
+| 重载 | 参数 | 协议或存储角色 | 普通 Tile | Reader 片段 | Writer 输出描述 |
+| --- | --- | --- | --- | --- | --- |
+| Local CUBE | `dst` | 完整 Local CUBE | Local M16/M32 | — | — |
+| 四 PE Shared ND | `dst` | SharedAssemblyOutput | — | — | Shared Writer |
+| 单 PE Shared ND | `dst` | SharedTile<Shape> | 完整 Shared | — | — |
 
 `D` 在 Local 重载中必须是完整 Local CUBE；`Shape` 是完整 Shared RowMajor 的形状类型。`SharedAssemblyOutput` 是仅接受 Shared Writer 输出描述的协议约束，是 SharedWritable 的子集。四 PE 重载的参与掩码固定为 15。单 PE 重载的 PEMask 必须显式为 1、2、4 或 8（PE0 对应 bit3）。
 
